@@ -1,0 +1,2313 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BINOKL • Маркетинг-ОС v3 • План/Факт/Прогноз • Old+New Optimizers • Google Sheets Sync</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2d;
+      --card:#101e34;
+      --line:rgba(255,255,255,.09);
+      --text:#e8eef7;
+      --muted:#9db0c8;
+      --good:#42d18d;
+      --warn:#ffcc66;
+      --bad:#ff6b7a;
+      --accent:#6bb7b8;
+      --accent2:#8a7dff;
+      --shadow: 0 10px 28px rgba(0,0,0,.35);
+      --r:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1100px 650px at 12% 8%, rgba(107,183,184,.18), transparent 58%),
+        radial-gradient(900px 520px at 86% 12%, rgba(138,125,255,.14), transparent 55%),
+        linear-gradient(180deg, #07101f 0%, #0b1220 45%, #070e1a 100%);
+    }
+    .app{max-width:1700px;margin:0 auto;padding:16px 14px 32px;}
+    .top{
+      display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .brand{display:flex;gap:12px;align-items:center;}
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(107,183,184,.85), rgba(138,125,255,.65));
+      box-shadow: var(--shadow);
+      display:grid;place-items:center;font-weight:1000;letter-spacing:.5px;
+      flex:0 0 auto;
+    }
+    .title{min-width:260px;max-width:980px}
+    .title h1{margin:0;font-size:clamp(16px, 1.35vw, 19px);line-height:1.15}
+    .title .sub{color:var(--muted);font-size:12.5px;margin-top:4px;line-height:1.35}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .btn{
+      cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+      padding:10px 12px;border-radius:12px;box-shadow:0 8px 18px rgba(0,0,0,.18);
+      font-weight:1000;font-size:12.5px;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease;
+      user-select:none;white-space:nowrap;
+    }
+    .btn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:rgba(107,183,184,.14);border-color:rgba(107,183,184,.32)}
+    .btn.danger{background:rgba(255,107,122,.12);border-color:rgba(255,107,122,.28)}
+    .btn.small{padding:8px 10px;border-radius:10px;font-size:12px}
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      border:1px solid var(--line);background:rgba(255,255,255,.035);
+      padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted);
+    }
+    .pill strong{color:var(--text);font-weight:1000;}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+    .tab{
+      padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(255,255,255,.03);cursor:pointer;font-weight:1000;font-size:12.5px;color:var(--muted);
+      user-select:none;
+    }
+    .tab.active{color:var(--text);background:rgba(107,183,184,.12);border-color:rgba(107,183,184,.28);}
+
+    .grid{
+      display:grid;grid-template-columns:minmax(0, 1.2fr) minmax(0, .8fr);
+      gap:12px;margin-top:10px;
+    }
+    @media (max-width:1100px){ .grid{grid-template-columns:1fr;} }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.025));
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      min-width:0;
+    }
+    .hd{
+      padding:12px 14px;border-bottom:1px solid var(--line);
+      display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015));
+    }
+    .h{font-weight:1000;letter-spacing:.2px}
+    .hint{color:var(--muted);font-size:12px}
+    .bd{padding:12px 14px;}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .ctl{
+      display:flex;gap:8px;align-items:center;
+      padding:8px 10px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      min-width:fit-content;
+    }
+    .ctl label{font-size:12px;color:var(--muted);font-weight:900;}
+    .ctl input,.ctl select{
+      background:transparent;border:none;outline:none;color:var(--text);
+      font-weight:1000;font-size:12.5px;min-width:120px;
+    }
+    .ctl input[type="number"]{width:140px;min-width:140px}
+    .ctl .suffix{color:var(--muted);font-weight:900;font-size:12px;margin-left:-4px}
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap:10px;
+    }
+    .k{
+      padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.12);
+      position:relative;overflow:hidden;min-width:0;
+    }
+    .k .t{color:var(--muted);font-size:12px;font-weight:900}
+    .k .v{font-size:20px;font-weight:1000;margin-top:6px;letter-spacing:.2px}
+    .k .s{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.25}
+    .k.good:before,.k.warn:before,.k.bad:before{
+      content:"";position:absolute;inset:-40px -40px auto auto;width:120px;height:120px;border-radius:999px;filter:blur(20px);
+      opacity:.18;
+    }
+    .k.good:before{background:var(--good)}
+    .k.warn:before{background:var(--warn)}
+    .k.bad:before{background:var(--bad)}
+
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.16);
+      color:var(--muted);
+      font-size:12px;font-weight:1000;
+    }
+    .badge.good{border-color:rgba(66,209,141,.25);background:rgba(66,209,141,.10)}
+    .badge.warn{border-color:rgba(255,204,102,.25);background:rgba(255,204,102,.10)}
+    .badge.bad{border-color:rgba(255,107,122,.25);background:rgba(255,107,122,.10)}
+    .hr{height:1px;background:rgba(255,255,255,.08);margin:10px 0}
+    .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    @media (max-width:950px){.two{grid-template-columns:1fr}}
+    canvas{width:100%;height:280px;background:rgba(0,0,0,.08);border:1px solid var(--line);border-radius:14px}
+    .mini{font-size:12px;color:var(--muted);line-height:1.35}
+    .noteBox{
+      border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.10);
+      padding:12px;color:var(--muted);line-height:1.45;font-size:12.5px;
+    }
+    .noteBox b{color:var(--text)}
+
+    .sheetWrap{overflow:auto;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.10)}
+    table.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:1150px;}
+    .sheet th,.sheet td{border-bottom:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.06);padding:0;vertical-align:middle}
+    .sheet th{
+      position:sticky;top:0;z-index:2;
+      background:rgba(9,16,30,.92);
+      font-size:12px;color:var(--muted);font-weight:1000;text-align:left;
+      padding:10px 10px;white-space:nowrap;
+    }
+    .sheet th:first-child{left:0;position:sticky;z-index:3;background:rgba(9,16,30,.95);}
+    .sheet td:first-child{
+      left:0;position:sticky;z-index:1;background:rgba(10,18,32,.95);
+      padding:10px 10px;font-weight:1000;color:var(--text);
+      border-right:1px solid rgba(255,255,255,.10);
+      white-space:nowrap;
+    }
+    .cell{
+      width:100%;padding:10px 10px;background:transparent;border:0;color:var(--text);
+      font-weight:1000;font-size:12.5px;outline:none;
+    }
+    .cell::placeholder{color:rgba(157,176,200,.35);font-weight:900}
+    .cell:focus{background:rgba(107,183,184,.10)}
+    .cell.num{text-align:right;font-variant-numeric:tabular-nums;}
+    .toast{
+      position:fixed;left:14px;bottom:14px;
+      max-width:min(720px, calc(100vw - 28px));
+      padding:10px 12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(9,16,30,.90);
+      box-shadow: var(--shadow);
+      color:rgba(232,238,247,.95);
+      font-size:12.5px;line-height:1.35;
+      display:none;z-index:9999;
+    }
+    .toast b{color:var(--text)}
+
+    .modal{
+      position:fixed;inset:0;display:none;place-items:center;z-index:99999;
+      background:rgba(0,0,0,.55);
+      padding:18px;
+    }
+    .modal .box{
+      width:min(520px, 100%);
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(9,16,30,.96);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .modal h3{margin:0 0 6px 0;font-size:15px}
+    .modal p{margin:0 0 10px 0;color:var(--muted);font-size:12.5px;line-height:1.4}
+    .modal input{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      outline:none;
+      font-weight:900;
+      margin-bottom:10px;
+    }
+    .modal .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+    .lockNote{
+      display:inline-flex;gap:8px;align-items:center;
+      color:rgba(255,204,102,.95);
+      border:1px solid rgba(255,204,102,.25);
+      background:rgba(255,204,102,.07);
+      padding:6px 10px;border-radius:999px;
+      font-size:12px;font-weight:1000;
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div class="title">
+        <h1>Маркетинг-ОС • План/Факт/Прогноз • Old+New Optimizers • Sync via Google Sheets</h1>
+        <div class="sub">
+          Режим роботи: <b>План місяця</b> → (Old або New оптимізатор) → <b>Факт по тижнях</b> → <b>Оперативна корекція</b>.
+          Дані зберігаються в Google Sheets через твій Apps Script і видимі на всіх гаджетах.
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <span class="pill"><strong id="monthPill">—</strong><span class="muted">• План/Факт</span></span>
+      <span class="pill"><strong id="cloudPill">Cloud: —</strong><span class="muted" id="cloudSub">—</span></span>
+      <span class="pill"><strong id="editPill">Edit: —</strong><span class="muted">• пароль</span></span>
+      <button class="btn small" id="btnUnlock">Розблокувати редагування</button>
+      <button class="btn small" id="btnLock">Заблокувати</button>
+      <button class="btn small" id="btnCloudPull">Завантажити з Cloud</button>
+      <button class="btn small" id="btnCloudPush">Зберегти в Cloud</button>
+      <button class="btn small" id="btnExport">Експорт JSON</button>
+      <button class="btn small" id="btnImport">Імпорт JSON</button>
+      <button class="btn danger" id="btnReset">Скинути все</button>
+      <button class="btn small" id="btnHelp">Як користуватись</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <!-- DASH -->
+  <section class="grid" id="tab-dash">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="h">Дашборд місяця</div>
+          <div class="hint">План/Факт/Прогноз + funnel + історія місяців</div>
+        </div>
+
+        <div class="row">
+          <div class="ctl">
+            <label>Місяць</label>
+            <select id="monthKey"></select>
+          </div>
+          <div class="ctl">
+            <label>Тижнів</label>
+            <select id="weeksInMonth">
+              <option>4</option>
+              <option>5</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <label>KPI</label>
+            <select id="kpiMode">
+              <option value="sales" selected>Продажі</option>
+              <option value="tlead">Цільові ліди</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <label>Тиждень</label>
+            <select id="weekSel"></select>
+          </div>
+        </div>
+
+        <div class="row" style="width:100%">
+          <div class="ctl">
+            <label>План продажів</label>
+            <input id="planSales" type="number" min="0" step="1" />
+            <span class="suffix">шт</span>
+          </div>
+          <div class="ctl">
+            <label>План цільових</label>
+            <input id="planTLeads" type="number" min="0" step="1" />
+            <span class="suffix">шт</span>
+          </div>
+          <div class="ctl">
+            <label>План бюджету</label>
+            <input id="planBudget" type="number" min="0" step="100" />
+            <span class="suffix">грн</span>
+          </div>
+
+          <button class="btn primary" id="btnRecalc">Перерахувати</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="kpi" id="kpis"></div>
+
+        <div class="row" style="margin-top:10px">
+          <span class="badge" id="paceBadge">Темп: —</span>
+          <span class="badge" id="bottleBadge">Вузьке місце: —</span>
+          <span class="badge" id="weekBadge">Тижні: —</span>
+          <span class="lockNote" id="lockNote" style="display:none">🔒 Редагування заблоковано (лише перегляд)</span>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="two">
+          <div>
+            <canvas id="chartMain" width="1100" height="360"></canvas>
+            <div class="mini" style="margin-top:8px">
+              Графік №1: <b>План vs Факт vs Прогноз</b> (KPI + бюджет)
+            </div>
+          </div>
+          <div>
+            <canvas id="chartFunnel" width="1100" height="360"></canvas>
+            <div class="mini" style="margin-top:8px">
+              Графік №2: <b>Воронка</b> (Ліди → Цільові → Продажі) + ефективність (CPL/CQL/CPS)
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="two">
+          <div>
+            <canvas id="chartChannels" width="1100" height="360"></canvas>
+            <div class="mini" style="margin-top:8px">
+              Графік №3: <b>Канали</b> — де береться KPI (план/факт/прогноз по групах)
+            </div>
+          </div>
+          <div>
+            <canvas id="chartHistory" width="1100" height="360"></canvas>
+            <div class="mini" style="margin-top:8px">
+              Графік №4: <b>Історія по місяцях</b> (KPI і бюджет)
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="noteBox" id="weeklyConclusionBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="h">Оперативна корекція (після факту)</div>
+          <div class="hint">Скажу чесно: “бюджет лікує” чи “продажі лікують”. І дам патч по плану.</div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnFixCalc">Розрахувати корекцію</button>
+          <button class="btn small" id="btnFixApply">Застосувати в план</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="noteBox" id="fixBox">
+          1) Внеси факт за тиждень у вкладці <b>Ввід</b>.<br>
+          2) Повернись → <b>Розрахувати корекцію</b>.<br>
+          3) Якщо ок — <b>Застосувати</b> (оновить план по каналах).
+        </div>
+        <div class="hr"></div>
+        <div class="mini">
+          Правило: якщо вузьке місце <b>CR у продаж</b> — не “додаємо бюджет”, а фіксимо продажі (швидкість, скрипт, контроль).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INPUT -->
+  <section class="card" id="tab-input" style="display:none">
+    <div class="hd">
+      <div>
+        <div class="h">Ввід (легко): план по каналах + факт по тижню</div>
+        <div class="hint">Підтримує Ctrl+V з Google Sheets. Ліва частина — план місяця, права — факт обраного тижня.</div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnPlanOld">Old Optimizer → Запланувати</button>
+        <button class="btn primary" id="btnPlanNew">New Optimizer → Запланувати</button>
+        <button class="btn small" id="btnClearWeek">Обнулити обраний тиждень</button>
+        <button class="btn small" id="btnPasteMode">Вставка: <span id="pasteModeLbl">УВІМК</span></button>
+      </div>
+      <div class="row" style="width:100%">
+        <span class="pill"><strong>План</strong><span class="muted">бюджет, очікуваний CPL/Q/CR, ліміт</span></span>
+        <span class="pill"><strong>Факт</strong><span class="muted">по тижнях: бюджет, ліди, якість, продажі</span></span>
+        <span class="pill"><strong>Канали</strong><span class="muted">Google / Meta / TikTok / Organic / Other</span></span>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="sheetWrap">
+        <table class="sheet" id="sheet"></table>
+      </div>
+      <div class="mini" style="margin-top:10px">
+        Робоче правило: щопонеділка до 12:00 — внесли факт → ти натиснув корекцію → команда працює по одному плану.
+      </div>
+    </div>
+  </section>
+
+  <!-- OLD OPTIMIZER -->
+  <section class="card" id="tab-old" style="display:none">
+    <div class="hd">
+      <div>
+        <div class="h">Старий оптимізатор (Classic / Baseline)</div>
+        <div class="hint">Сухий розрахунок від базових цифр (CPL/Q/CR) з лімітами каналів. Без “магії”.</div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnOldPreview">Порахувати</button>
+        <button class="btn small" id="btnOldApply">Застосувати в план</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="noteBox" id="oldBox">Натисни <b>Порахувати</b> — отримаєш розклад бюджету/лідів по каналах.</div>
+      <div class="hr"></div>
+      <canvas id="chartOld" width="1100" height="360"></canvas>
+    </div>
+  </section>
+
+  <!-- NEW OPTIMIZER -->
+  <section class="card" id="tab-new" style="display:none">
+    <div class="hd">
+      <div>
+        <div class="h">Новий оптимізатор (Operational / Current)</div>
+        <div class="hint">Планування від реальних результатів: бере ефективність з минулого місяця + підмішує базу. Дає “робочий план”.</div>
+      </div>
+      <div class="row">
+        <div class="ctl">
+          <label>Місяць-база</label>
+          <select id="newBaseMonth"></select>
+        </div>
+        <div class="ctl">
+          <label>Змішування</label>
+          <select id="blendMode">
+            <option value="70_30" selected>70% факт + 30% база</option>
+            <option value="50_50">50% факт + 50% база</option>
+            <option value="90_10">90% факт + 10% база</option>
+            <option value="base_only">0% факт + 100% база</option>
+            <option value="fact_only">100% факт + 0% база</option>
+          </select>
+        </div>
+        <button class="btn primary" id="btnNewPreview">Порахувати</button>
+        <button class="btn small" id="btnNewApply">Застосувати в план</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="noteBox" id="newBox">Натисни <b>Порахувати</b> — отримаєш план по каналах на основі минулого місяця.</div>
+      <div class="hr"></div>
+      <canvas id="chartNew" width="1100" height="360"></canvas>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="card" id="tab-settings" style="display:none">
+    <div class="hd">
+      <div>
+        <div class="h">Налаштування моделі</div>
+        <div class="hint">Тут “двигун”: базові CPL/Q/CR і ліміти по каналах. Міняй лише коли реальність змінилась.</div>
+      </div>
+      <div class="row">
+        <button class="btn small" id="btnAutoCalibrate">Автокалібрувати з факту (обережно)</button>
+      </div>
+    </div>
+    <div class="bd" id="settingsBox"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept="application/json" style="display:none" />
+
+<!-- Password modal -->
+<div class="modal" id="pwModal">
+  <div class="box">
+    <h3>Пароль для редагування</h3>
+    <p>Без пароля — тільки перегляд. З паролем — редагування, планування, збереження.</p>
+    <input id="pwInput" type="password" placeholder="Введи пароль" autocomplete="current-password" />
+    <div class="actions">
+      <button class="btn" id="pwCancel">Скасувати</button>
+      <button class="btn primary" id="pwOk">Увімкнути редагування</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   0) CLOUD + PASSWORD
+========================================================= */
+const CLOUD_URL = "https://script.google.com/macros/s/AKfycbyNvynuk_huHSh5w49PNSKculxo04meRVCi3rAhACok7H3z25wsnqWtYmb1Pz95VsSEEw/exec";
+const CLOUD_KEY = "BINOKL_SUPER_SECRET_KEY_2026";
+const ADMIN_PASSWORD_SHA256_HEX = "db6ec3fde0265a91ea1e541baa84823a1c836c24e9c0d066e14c4a8978b9f2ae";
+
+const STORAGE_KEY="binokl_marketing_os_v3_local";
+const SESSION_EDIT_KEY="binokl_marketing_os_v3_edit_unlocked";
+
+async function sha256Hex(str){
+  const enc=new TextEncoder().encode(str);
+  const buf=await crypto.subtle.digest("SHA-256", enc);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function toast(html, ms=2600){
+  const t=document.getElementById("toast");
+  t.innerHTML=html; t.style.display="block";
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.style.display="none", ms);
+}
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const n=(x)=> (isFinite(+x)? +x : 0);
+const fmt = {
+  int:(x)=> (isFinite(x)? Math.round(x).toLocaleString("uk-UA") : "—"),
+  num:(x,d=2)=> (isFinite(x)? (+x).toLocaleString("uk-UA",{maximumFractionDigits:d, minimumFractionDigits:d}) : "—"),
+  uah:(x)=> (isFinite(x)? Math.round(x).toLocaleString("uk-UA")+" грн" : "—"),
+  pct01:(x)=> (isFinite(x)? Math.round(x*100)+"%" : "—"),
+};
+
+function debounce(fn, ms){
+  let t=null;
+  return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), ms); };
+}
+
+/* =========================================================
+   1) МОДЕЛЬ КАНАЛІВ
+========================================================= */
+const GROUPS = [
+  { key:"google",  name:"Google (Search/PMax/YT)" },
+  { key:"meta",    name:"Meta" },
+  { key:"tiktok",  name:"TikTok" },
+  { key:"organic", name:"Organic / Direct / Ref" },
+  { key:"other",   name:"Інше" },
+];
+
+const BASE_MODEL = {
+  google:  { maxLeads:260, cpl:850,  q:0.33, cr:0.07 },
+  meta:    { maxLeads:380, cpl:740,  q:0.40, cr:0.10 },
+  tiktok:  { maxLeads:140, cpl:950,  q:0.30, cr:0.08 },
+  organic: { maxLeads:120, cpl:0,    q:0.60, cr:0.14 },
+  other:   { maxLeads:120, cpl:1200, q:0.25, cr:0.06 },
+};
+
+const SEASON = {
+  "2026-01": {label:"Січень 2026", cpl:1.10, q:0.95, cr:0.90},
+  "2026-02": {label:"Лютий 2026",  cpl:0.95, q:1.05, cr:1.10},
+  "2026-03": {label:"Березень 2026",cpl:0.98, q:1.02, cr:1.03},
+  "2026-04": {label:"Квітень 2026", cpl:1.00, q:1.00, cr:1.00},
+  "2026-05": {label:"Травень 2026", cpl:1.00, q:1.00, cr:1.00},
+  "2026-06": {label:"Червень 2026", cpl:1.00, q:1.00, cr:1.00},
+};
+function monthLabel(k){ return (SEASON[k]?.label) || k; }
+
+function applySeason(model, monthKey){
+  const s = SEASON[monthKey] || {cpl:1,q:1,cr:1};
+  return {
+    cpl: Math.max(0, n(model.cpl) * s.cpl),
+    q: clamp(n(model.q) * s.q, 0, 1),
+    cr: clamp(n(model.cr) * s.cr, 0, 1),
+    maxLeads: Math.max(0, n(model.maxLeads))
+  };
+}
+
+/* =========================================================
+   2) STATE
+========================================================= */
+function emptyMonth(monthKey){
+  const groups = GROUPS.map(g=>{
+    const m = BASE_MODEL[g.key];
+    return {
+      key:g.key,
+      planBudget:0,
+      planLeads:0,
+      planCPL:m.cpl,
+      planQ:m.q,
+      planCR:m.cr,
+      maxLeads:m.maxLeads,
+      weeks: Array.from({length:5}, ()=>({budget:0, leads:0, q:m.q, sales:0})),
+    };
+  });
+  return {
+    monthKey,
+    weeksInMonth:4,
+    kpiMode:"sales",
+    planSales:10,
+    planTLeads:120,
+    planBudget:0,
+    groups,
+    closed:false,
+    closedAt:null,
+  };
+}
+
+function freshState(){
+  const months = ["2026-01","2026-02","2026-03","2026-04"];
+  const byKey = {};
+  months.forEach(k=>byKey[k]=emptyMonth(k));
+  return {
+    version:"3.0.0",
+    cloudKey:CLOUD_KEY,
+    activeMonth:"2026-01",
+    historyOrder: months,
+    months: byKey,
+    pasteHot:true,
+    lastWeeklyFix:null,
+    cloudMeta:{ lastPullAt:0, lastPushAt:0, lastServerAt:0, status:"idle", msg:"" },
+  };
+}
+
+function loadLocalState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return freshState();
+    const s=JSON.parse(raw);
+    if(!s || !s.months || !s.activeMonth) return freshState();
+    return normalizeState(s);
+  }catch(e){
+    return freshState();
+  }
+}
+
+function normalizeState(s){
+  if(!Array.isArray(s.historyOrder) || !s.historyOrder.length) s.historyOrder=Object.keys(s.months||{}).sort();
+  if(!s.months) s.months={};
+  s.historyOrder.forEach(k=>{ if(!s.months[k]) s.months[k]=emptyMonth(k); });
+  Object.keys(s.months).forEach(k=>{
+    const m=s.months[k];
+    if(!m.groups || !Array.isArray(m.groups)) m.groups=emptyMonth(k).groups;
+    const by=new Map(m.groups.map(x=>[x.key,x]));
+    m.groups=GROUPS.map(g=>{
+      const old=by.get(g.key);
+      const base=BASE_MODEL[g.key];
+      const weeks=(old?.weeks && Array.isArray(old.weeks))? old.weeks.slice(0,5):[];
+      while(weeks.length<5) weeks.push({budget:0,leads:0,q:base.q,sales:0});
+      return {
+        key:g.key,
+        planBudget:Math.max(0,n(old?.planBudget)),
+        planLeads:Math.max(0,n(old?.planLeads)),
+        planCPL:Math.max(0,n(old?.planCPL || base.cpl)),
+        planQ:clamp(n(old?.planQ ?? base.q),0,1),
+        planCR:clamp(n(old?.planCR ?? base.cr),0,1),
+        maxLeads:Math.max(0,n(old?.maxLeads ?? base.maxLeads)),
+        weeks:weeks.map(w=>({budget:Math.max(0,n(w.budget)), leads:Math.max(0,n(w.leads)), q:clamp(n(w.q),0,1), sales:Math.max(0,n(w.sales))})),
+      };
+    });
+    if(!m.weeksInMonth) m.weeksInMonth=4;
+    if(!m.kpiMode) m.kpiMode="sales";
+    if(!("planSales" in m)) m.planSales=10;
+    if(!("planTLeads" in m)) m.planTLeads=120;
+    if(!("planBudget" in m)) m.planBudget=0;
+    if(!("closed" in m)) m.closed=false;
+  });
+  if(!s.cloudMeta) s.cloudMeta={ lastPullAt:0, lastPushAt:0, lastServerAt:0, status:"idle", msg:"" };
+  if(!("pasteHot" in s)) s.pasteHot=true;
+  return s;
+}
+
+let state = loadLocalState();
+function saveLocalState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function isEditUnlocked(){
+  return sessionStorage.getItem(SESSION_EDIT_KEY)==="1";
+}
+function setEditUnlocked(on){
+  if(on) sessionStorage.setItem(SESSION_EDIT_KEY,"1");
+  else sessionStorage.removeItem(SESSION_EDIT_KEY);
+  updateEditUI();
+  lockInputs();
+}
+
+function updateEditUI(){
+  const on=isEditUnlocked();
+  document.getElementById("editPill").textContent = "Edit: " + (on ? "ON" : "OFF");
+  document.getElementById("lockNote").style.display = on ? "none" : "inline-flex";
+}
+
+function lockInputs(){
+  const locked = !isEditUnlocked();
+  const allowIds = new Set([
+    "btnHelp","btnUnlock","btnLock","btnCloudPull","btnExport","btnImport","fileImport",
+    "monthKey","weekSel",
+  ]);
+  document.querySelectorAll("input, select, button").forEach(el=>{
+    const id=el.id||"";
+    if(allowIds.has(id)) return;
+
+    // Preview/перерахунок дозволяємо, навіть якщо locked (але без зміни state)
+    const previewIds = new Set(["btnFixCalc","btnOldPreview","btnNewPreview","btnRecalc"]);
+    if(previewIds.has(id)){
+      el.disabled=false;
+      return;
+    }
+
+    // Критичні write-дії
+    const writeIds = new Set([
+      "btnCloudPush","btnReset","btnFixApply","btnOldApply","btnNewApply",
+      "btnPlanOld","btnPlanNew","btnClearWeek","btnAutoCalibrate"
+    ]);
+
+    if(writeIds.has(id)){
+      el.disabled = locked;
+      return;
+    }
+
+    // Поля редагування
+    if(el.classList.contains("cell") || id==="planSales" || id==="planTLeads" || id==="planBudget" || id==="weeksInMonth" || id==="kpiMode" || id==="btnPasteMode"){
+      el.disabled = locked;
+      return;
+    }
+
+    // Інші кнопки/селекти — залишаємо як є
+  });
+}
+
+/* =========================================================
+   3) CLOUD API
+========================================================= */
+async function cloudFetchJson(url, opts){
+  const r = await fetch(url, opts);
+  const text = await r.text();
+  try{
+    return JSON.parse(text);
+  }catch(e){
+    const m = text.match(/\{[\s\S]*\}/);
+    if(m){
+      try{ return JSON.parse(m[0]); }catch(_){}
+    }
+    return { ok:false, raw:text, status:r.status };
+  }
+}
+
+async function cloudLoad(){
+  const variants = [
+    CLOUD_URL + "?key=" + encodeURIComponent(CLOUD_KEY),
+    CLOUD_URL + "?action=load&key=" + encodeURIComponent(CLOUD_KEY),
+    CLOUD_URL + "?action=get&key=" + encodeURIComponent(CLOUD_KEY),
+    CLOUD_URL + "?k=" + encodeURIComponent(CLOUD_KEY),
+  ];
+  for(const u of variants){
+    const j = await cloudFetchJson(u, {method:"GET", cache:"no-store"});
+    const s = j?.state || j?.data?.state || (j?.months ? j : null);
+    if(s && s.months && s.activeMonth){
+      return { ok:true, state: normalizeState(s), meta:j };
+    }
+  }
+  return { ok:false, state:null, meta:null };
+}
+
+async function cloudSave(s){
+  const payload = { key:CLOUD_KEY, updatedAt: Date.now(), state: s };
+  const j = await cloudFetchJson(CLOUD_URL, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  });
+  return { ok: !!(j?.ok ?? true), meta:j };
+}
+
+function setCloudStatus(status, msg){
+  state.cloudMeta.status=status;
+  state.cloudMeta.msg=msg||"";
+  saveLocalState();
+  renderCloudPill();
+}
+
+function renderCloudPill(){
+  const pill=document.getElementById("cloudPill");
+  const sub=document.getElementById("cloudSub");
+  const st=state.cloudMeta?.status||"idle";
+  pill.textContent = "Cloud: " + st.toUpperCase();
+  sub.textContent = state.cloudMeta?.msg || "";
+}
+
+/* =========================================================
+   4) COMPUTE
+========================================================= */
+function getMonth(){ return state.months[state.activeMonth]; }
+
+function weeksUsed(month){
+  const W=n(month.weeksInMonth);
+  let used=0;
+  for(let i=0;i<W;i++){
+    const has = month.groups.some(g=>{
+      const w=g.weeks[i]||{};
+      return n(w.budget)>0 || n(w.leads)>0 || n(w.sales)>0;
+    });
+    if(has) used=i+1;
+  }
+  return used;
+}
+
+function sumFactForGroup(gr, weeksCount){
+  const w=gr.weeks.slice(0,weeksCount);
+  const budget=w.reduce((a,x)=>a+n(x.budget),0);
+  const leads=w.reduce((a,x)=>a+n(x.leads),0);
+  const q = leads>0 ? w.reduce((a,x)=>a+n(x.leads)*n(x.q),0)/leads : n(gr.planQ);
+  const sales=w.reduce((a,x)=>a+n(x.sales),0);
+  const tLeads = leads*q;
+  const cpl = leads>0 ? budget/leads : NaN;
+  const cql = tLeads>0 ? budget/tLeads : NaN;
+  const cr = tLeads>0 ? sales/tLeads : NaN;
+  const cps = sales>0 ? budget/sales : NaN;
+  return {budget,leads,q,tLeads,sales,cpl,cql,cr,cps};
+}
+
+function computeMonth(monthKey){
+  const month = state.months[monthKey];
+  const W=n(month.weeksInMonth);
+  const used=weeksUsed(month);
+
+  const per = month.groups.map(gr=>{
+    const base = applySeason(BASE_MODEL[gr.key], monthKey);
+
+    const plan = {
+      budget:n(gr.planBudget),
+      leads:n(gr.planLeads),
+      cpl: Math.max(0,n(gr.planCPL || base.cpl)),
+      q: clamp(n(gr.planQ),0,1),
+      cr: clamp(n(gr.planCR),0,1),
+      maxLeads: Math.max(0,n(gr.maxLeads ?? base.maxLeads)),
+    };
+    if(plan.leads<=0 && plan.budget>0 && plan.cpl>0) plan.leads = plan.budget/plan.cpl;
+    plan.tLeads = plan.leads*plan.q;
+    plan.sales  = plan.tLeads*plan.cr;
+    plan.cpl_eff = plan.leads>0 ? plan.budget/plan.leads : (plan.cpl>0?plan.cpl:NaN);
+    plan.cql = plan.tLeads>0 ? plan.budget/plan.tLeads : NaN;
+    plan.cps = plan.sales>0 ? plan.budget/plan.sales : NaN;
+
+    const fact = sumFactForGroup(gr, used);
+
+    const pace = used>0 ? (W/used) : 0;
+    const fore = {};
+    fore.leads  = used>0 ? fact.leads*pace : plan.leads;
+    fore.budget = used>0 ? fact.budget*pace : plan.budget;
+
+    const effCPL = (isFinite(fact.cpl) && fact.cpl>0) ? fact.cpl : (isFinite(plan.cpl_eff)&&plan.cpl_eff>0? plan.cpl_eff : base.cpl);
+    const effQ = (isFinite(fact.q) && fact.leads>0) ? fact.q : plan.q;
+    const effCR = (isFinite(fact.cr) && fact.tLeads>0) ? fact.cr : plan.cr;
+
+    const eff = applySeason({cpl:effCPL,q:effQ,cr:effCR,maxLeads:plan.maxLeads}, monthKey);
+    fore.q  = eff.q;
+    fore.cr = eff.cr;
+
+    if(eff.cpl>0){
+      if(fore.leads>0) fore.budget = fore.leads*eff.cpl;
+      else if(fore.budget>0) fore.leads = fore.budget/eff.cpl;
+    }
+    fore.tLeads = fore.leads*fore.q;
+    fore.sales  = fore.tLeads*fore.cr;
+    fore.cpl = fore.leads>0 ? fore.budget/fore.leads : NaN;
+    fore.cql = fore.tLeads>0 ? fore.budget/fore.tLeads : NaN;
+    fore.cps = fore.sales>0 ? fore.budget/fore.sales : NaN;
+
+    const availLeads = Math.max(0, plan.maxLeads - fact.leads);
+
+    return {key:gr.key, name:GROUPS.find(x=>x.key===gr.key).name, base, plan, fact, fore, availLeads};
+  });
+
+  const tot = ["plan","fact","fore"].reduce((acc, k)=>{
+    acc[k] = {budget:0,leads:0,tLeads:0,sales:0};
+    per.forEach(x=>{
+      acc[k].budget += n(x[k].budget);
+      acc[k].leads  += n(x[k].leads);
+      acc[k].tLeads += n(x[k].tLeads);
+      acc[k].sales  += n(x[k].sales);
+    });
+    acc[k].q = acc[k].leads>0 ? acc[k].tLeads/acc[k].leads : NaN;
+    acc[k].cpl = acc[k].leads>0 ? acc[k].budget/acc[k].leads : NaN;
+    acc[k].cql = acc[k].tLeads>0 ? acc[k].budget/acc[k].tLeads : NaN;
+    acc[k].cr  = acc[k].tLeads>0 ? acc[k].sales/acc[k].tLeads : NaN;
+    acc[k].cps = acc[k].sales>0 ? acc[k].budget/acc[k].sales : NaN;
+    return acc;
+  }, {});
+  return {month, per, tot, used};
+}
+
+function diagnoseBottleneck(mk){
+  const {tot, used} = computeMonth(mk);
+  const p=tot.plan, f=tot.fact;
+  if(used<=0 || f.leads<=0) return "Нема факту → внеси тиждень";
+
+  const cplUp = (isFinite(p.cpl) && p.cpl>0 && isFinite(f.cpl) && f.cpl>0) ? (f.cpl/p.cpl) : 1;
+  const qDown = (isFinite(p.q) && p.q>0 && isFinite(f.q) && f.q>0) ? (p.q/f.q) : 1;
+  const crDown = (isFinite(p.cr) && p.cr>0 && isFinite(f.cr) && f.cr>0) ? (p.cr/f.cr) : 1;
+
+  const max=Math.max(cplUp,qDown,crDown);
+  if(max===cplUp) return "CPL (дорогі ліди) — креатив/аудиторії/структура";
+  if(max===qDown) return "Якість — кваліфікація/відсів/офер";
+  return "CR у продаж — продажі/скрипт/швидкість/контроль";
+}
+
+/* =========================================================
+   5) OPTIMIZERS
+========================================================= */
+function oldOptimizerPlan(monthKey){
+  const month=state.months[monthKey];
+  const mk=monthKey;
+
+  const targetKPI = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+  const budgetCap = n(month.planBudget);
+  const budgetConstraint = budgetCap>0;
+
+  const cand = month.groups.map(gr=>{
+    const base = applySeason(BASE_MODEL[gr.key], mk);
+    const eff = applySeason({
+      cpl: n(gr.planCPL || base.cpl),
+      q: n(gr.planQ),
+      cr: n(gr.planCR),
+      maxLeads: n(gr.maxLeads ?? base.maxLeads),
+    }, mk);
+    const kpiPerLead = (month.kpiMode==="sales") ? (eff.q*eff.cr) : eff.q;
+    const costPerKPI = (eff.cpl>0) ? (eff.cpl / Math.max(0.001, kpiPerLead)) : 0;
+    return {key:gr.key, eff, kpiPerLead, costPerKPI};
+  }).sort((a,b)=>a.costPerKPI-b.costPerKPI);
+
+  const add = {};
+  month.groups.forEach(g=>add[g.key]={budget:0,leads:0,kpi:0});
+  let need=targetKPI;
+  let spent=0;
+  let guard=0;
+
+  while(need>0 && guard<200000){
+    guard++;
+    const pick = cand.find(c=>{
+      const a=add[c.key];
+      const avail = Math.max(0, c.eff.maxLeads - a.leads);
+      if(avail<=0) return false;
+      if(budgetConstraint && c.eff.cpl>0 && (spent + c.eff.cpl) > budgetCap) return false;
+      return c.kpiPerLead>0;
+    });
+    if(!pick) break;
+
+    const a=add[pick.key];
+    const avail = Math.max(0, pick.eff.maxLeads - a.leads);
+    const pack = Math.min(5, avail);
+    a.leads += pack;
+    const b = (pick.eff.cpl>0) ? pack*pick.eff.cpl : 0;
+    a.budget += b;
+    spent += b;
+    const got = pack*pick.kpiPerLead;
+    a.kpi += got;
+    need -= got;
+  }
+
+  const total = Object.values(add).reduce((acc,x)=>{acc.budget+=x.budget; acc.leads+=x.leads; acc.kpi+=x.kpi; return acc;},{budget:0,leads:0,kpi:0});
+  return {add, total, needLeft:need, spent, budgetCap, targetKPI};
+}
+
+function blendWeights(mode){
+  if(mode==="70_30") return {fact:0.7, base:0.3};
+  if(mode==="50_50") return {fact:0.5, base:0.5};
+  if(mode==="90_10") return {fact:0.9, base:0.1};
+  if(mode==="base_only") return {fact:0.0, base:1.0};
+  if(mode==="fact_only") return {fact:1.0, base:0.0};
+  return {fact:0.7, base:0.3};
+}
+
+function newOptimizerPlan(monthKey, baseMonthKey, blendMode){
+  const month=state.months[monthKey];
+  const mk=monthKey;
+
+  const targetKPI = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+  const budgetCap = n(month.planBudget);
+  const budgetConstraint = budgetCap>0;
+
+  const w = blendWeights(blendMode);
+
+  const baseCompute = computeMonth(baseMonthKey);
+  const basePerfByKey = new Map(baseCompute.per.map(p=>{
+    const kpiCost = (baseCompute.month.kpiMode==="sales") ? p.fact.cps : p.fact.cql;
+    const kpiPerLead = (baseCompute.month.kpiMode==="sales")
+      ? (p.fact.q * (isFinite(p.fact.cr)?p.fact.cr: (p.plan.cr||0)))
+      : (p.fact.q);
+    return [p.key, { factCPL:p.fact.cpl, factQ:p.fact.q, factCR:p.fact.cr, factKpiCost:kpiCost, factKpiPerLead:kpiPerLead }];
+  }));
+
+  const cand = month.groups.map(gr=>{
+    const base = applySeason(BASE_MODEL[gr.key], mk);
+    const baseEff = applySeason({
+      cpl: n(gr.planCPL || base.cpl),
+      q: n(gr.planQ),
+      cr: n(gr.planCR),
+      maxLeads: n(gr.maxLeads ?? base.maxLeads)
+    }, mk);
+
+    const perf = basePerfByKey.get(gr.key) || {};
+    const factCPL = (isFinite(perf.factCPL) && perf.factCPL>0) ? perf.factCPL : baseEff.cpl;
+    const factQ   = (isFinite(perf.factQ)   && perf.factQ>0)   ? perf.factQ   : baseEff.q;
+    const factCR  = (isFinite(perf.factCR)  && perf.factCR>0)  ? perf.factCR  : baseEff.cr;
+
+    const factEff = applySeason({cpl:factCPL,q:factQ,cr:factCR,maxLeads:baseEff.maxLeads}, mk);
+
+    const blended = {
+      cpl: factEff.cpl*w.fact + baseEff.cpl*w.base,
+      q:   factEff.q*w.fact   + baseEff.q*w.base,
+      cr:  factEff.cr*w.fact  + baseEff.cr*w.base,
+      maxLeads: baseEff.maxLeads
+    };
+
+    const kpiPerLead = (month.kpiMode==="sales") ? (blended.q*blended.cr) : blended.q;
+    const costPerKPI = (blended.cpl>0) ? (blended.cpl / Math.max(0.001, kpiPerLead)) : 0;
+
+    return {key:gr.key, blended, kpiPerLead, costPerKPI};
+  }).sort((a,b)=>a.costPerKPI-b.costPerKPI);
+
+  const add = {};
+  month.groups.forEach(g=>add[g.key]={budget:0,leads:0,kpi:0});
+  let need=targetKPI;
+  let spent=0;
+  let guard=0;
+
+  while(need>0 && guard<200000){
+    guard++;
+    const pick = cand.find(c=>{
+      const a=add[c.key];
+      const avail=Math.max(0, c.blended.maxLeads - a.leads);
+      if(avail<=0) return false;
+      if(budgetConstraint && c.blended.cpl>0 && (spent + c.blended.cpl) > budgetCap) return false;
+      return c.kpiPerLead>0;
+    });
+    if(!pick) break;
+
+    const a=add[pick.key];
+    const avail=Math.max(0, pick.blended.maxLeads - a.leads);
+    const pack=Math.min(5, avail);
+    a.leads += pack;
+    const b=(pick.blended.cpl>0)? pack*pick.blended.cpl : 0;
+    a.budget += b;
+    spent += b;
+    const got=pack*pick.kpiPerLead;
+    a.kpi += got;
+    need -= got;
+  }
+
+  const total = Object.values(add).reduce((acc,x)=>{acc.budget+=x.budget; acc.leads+=x.leads; acc.kpi+=x.kpi; return acc;},{budget:0,leads:0,kpi:0});
+  return {add, total, needLeft:need, spent, budgetCap, targetKPI, cand};
+}
+
+function applyPlanToMonth(planObj){
+  const month=getMonth();
+  Object.entries(planObj.add).forEach(([k,v])=>{
+    const g=month.groups.find(x=>x.key===k);
+    if(!g) return;
+    g.planLeads = Math.max(0, n(v.leads));
+    g.planBudget = Math.max(0, n(v.budget));
+    g.planCPL = (g.planLeads>0) ? (g.planBudget/g.planLeads) : Math.max(0,n(g.planCPL));
+  });
+  if(n(month.planBudget)<=0){
+    month.planBudget = Math.round(month.groups.reduce((a,x)=>a+n(x.planBudget),0));
+  }
+}
+
+/* =========================================================
+   6) WEEKLY FIX
+========================================================= */
+function weeklyFix(){
+  const mk=state.activeMonth;
+  const {month, tot, used} = computeMonth(mk);
+  const W=n(month.weeksInMonth);
+  const remainWeeks = Math.max(0, W-used);
+  if(remainWeeks<=0){
+    return {ok:false, msg:"Місяць уже заповнений фактом по тижнях. Перейди на наступний місяць.", patch:null};
+  }
+
+  const target = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+  const done = (month.kpiMode==="sales") ? tot.fact.sales : tot.fact.tLeads;
+  const need = Math.max(0, target - done);
+
+  if(need<=0){
+    return {ok:true, msg:"KPI вже виконаний фактом. Не треба добивати бюджетом. Зафіксуй якість і CR.", patch:null};
+  }
+
+  const bottle = diagnoseBottleneck(mk);
+  if(bottle.startsWith("CR")){
+    return {
+      ok:true,
+      msg:`Головна проблема: <b>${bottle}</b>.<br><br>
+      Бюджет зараз — не рішення. Потрібно: (1) швидкість відповіді ≤5 хв, (2) скрипт кваліфікації, (3) контроль дзвінків, (4) офер/гарантії, (5) дисципліна follow-up.<br><br>
+      Я дам бюджетні правки тільки після того, як CR повернеться.`,
+      patch:null
+    };
+  }
+
+  const monthObj = getMonth();
+  const add = {};
+  monthObj.groups.forEach(g=>add[g.key]={addLeads:0, addBudget:0, addKPI:0});
+
+  const scored = monthObj.groups.map(gr=>{
+    const f = sumFactForGroup(gr, used);
+    const effCPL = (isFinite(f.cpl) && f.cpl>0) ? f.cpl : (n(gr.planCPL)>0 ? n(gr.planCPL) : applySeason(BASE_MODEL[gr.key], mk).cpl);
+    const effQ = (isFinite(f.q) && f.leads>0) ? f.q : n(gr.planQ);
+    const effCR = (isFinite(f.cr) && f.tLeads>0) ? f.cr : n(gr.planCR);
+    const kpiPerLead = (monthObj.kpiMode==="sales") ? (effQ*effCR) : effQ;
+    const costPerKPI = (effCPL>0) ? (effCPL / Math.max(0.001,kpiPerLead)) : 0;
+    const maxLeads = Math.max(0, n(gr.maxLeads));
+    const availLeads = Math.max(0, maxLeads - f.leads);
+    return {key:gr.key, effCPL, effQ, effCR, kpiPerLead, costPerKPI, availLeads};
+  }).sort((a,b)=>a.costPerKPI-b.costPerKPI);
+
+  const budgetLeft = Math.max(0, n(monthObj.planBudget) - tot.fact.budget);
+  const budgetConstraint = n(monthObj.planBudget)>0;
+
+  let needLeft = need;
+  let spent=0;
+  let guard=0;
+
+  while(needLeft>0 && guard<200000){
+    guard++;
+    const cand = scored.find(p=>{
+      const a=add[p.key];
+      if((p.availLeads - a.addLeads)<=0) return false;
+      if(budgetConstraint && p.effCPL>0 && (spent + p.effCPL) > budgetLeft) return false;
+      return p.kpiPerLead>0;
+    });
+    if(!cand) break;
+
+    const a=add[cand.key];
+    const pack = Math.min(5, cand.availLeads - a.addLeads);
+    a.addLeads += pack;
+    const b = (cand.effCPL>0)? pack*cand.effCPL : 0;
+    a.addBudget += b;
+    spent += b;
+    const got = pack*cand.kpiPerLead;
+    a.addKPI += got;
+    needLeft -= got;
+  }
+
+  const sum = Object.values(add).reduce((acc,x)=>{acc.leads+=x.addLeads; acc.budget+=x.addBudget; acc.kpi+=x.addKPI; return acc;},{leads:0,budget:0,kpi:0});
+  const kpiName = (monthObj.kpiMode==="sales") ? "продажів" : "цільових";
+
+  let msg = `Потрібно добрати <b>${fmt.num(need,2)}</b> ${kpiName} до кінця місяця.<br>
+  Рекомендовано додати ≈ <b>${fmt.int(sum.leads)} лідів</b> та ≈ <b>${fmt.uah(sum.budget)}</b> (по найкращих каналах).`;
+
+  if(budgetConstraint && spent>=budgetLeft*0.99){
+    msg += `<br><br><b>Обмеження бюджету:</b> залишок ≈ ${fmt.uah(budgetLeft)}. Якщо KPI критичний — або піднімай бюджет, або піднімай Quality/CR.`;
+  }
+  if(sum.kpi < need*0.85){
+    msg += `<br><br><b>Чесно:</b> потенціалу каналів не вистачає. Варіанти: (1) підняти Quality, (2) підняти CR, (3) додати джерела, (4) збільшити бюджет.`;
+  }
+
+  return {ok:true, msg, add, bottle};
+}
+
+function applyWeeklyFix(fix){
+  if(!fix || !fix.add) return false;
+  const month=getMonth();
+  Object.entries(fix.add).forEach(([k,v])=>{
+    const g = month.groups.find(x=>x.key===k);
+    if(!g) return;
+    g.planLeads  = n(g.planLeads) + n(v.addLeads);
+    g.planBudget = n(g.planBudget) + n(v.addBudget);
+    g.planCPL = (g.planLeads>0) ? (g.planBudget/g.planLeads) : g.planCPL;
+  });
+  return true;
+}
+
+/* =========================================================
+   7) SHEET
+========================================================= */
+const COLS = [
+  {k:"planBudget", t:"Бюджет ПЛАН", type:"uah"},
+  {k:"planLeads",  t:"Ліди ПЛАН", type:"int"},
+  {k:"planCPL",    t:"CPL ПЛАН (грн)", type:"uah"},
+  {k:"planQ",      t:"Якість ПЛАН %", type:"pct"},
+  {k:"planCR",     t:"CR ПЛАН %", type:"pct"},
+  {k:"maxLeads",   t:"Ліміт лідів/міс", type:"int"},
+  {k:"w_budget",   t:"Бюджет ФАКТ (тиждень)", type:"uah"},
+  {k:"w_leads",    t:"Ліди ФАКТ (тиждень)", type:"int"},
+  {k:"w_q",        t:"Якість ФАКТ %", type:"pct"},
+  {k:"w_sales",    t:"Продажі ФАКТ (тиждень)", type:"int"},
+];
+
+function currentWeekIndex(){
+  const w = n(document.getElementById("weekSel").value || 0);
+  return clamp(w, 0, 4);
+}
+
+function buildSheet(){
+  const month=getMonth();
+  const table=document.getElementById("sheet");
+  table.innerHTML="";
+
+  const thead=document.createElement("thead");
+  const trh=document.createElement("tr");
+  const th0=document.createElement("th"); th0.textContent="Канал"; trh.appendChild(th0);
+  COLS.forEach(c=>{ const th=document.createElement("th"); th.textContent=c.t; trh.appendChild(th); });
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody=document.createElement("tbody");
+  month.groups.forEach((gr, rIdx)=>{
+    const tr=document.createElement("tr");
+    const tdName=document.createElement("td");
+    tdName.textContent = GROUPS.find(x=>x.key===gr.key).name;
+    tr.appendChild(tdName);
+
+    COLS.forEach((c, cIdx)=>{
+      const td=document.createElement("td");
+      const inp=document.createElement("input");
+      inp.className="cell num";
+      inp.dataset.r=rIdx; inp.dataset.c=cIdx; inp.dataset.k=c.k;
+      inp.placeholder="0";
+      inp.onfocus=()=>{try{inp.select()}catch(e){}};
+      inp.oninput=debounce(()=>{ if(!isEditUnlocked()) return; writeCell(inp); markDirty(); },120);
+      inp.onkeydown=(e)=>nav(e, inp);
+
+      inp.onpaste=(e)=>{
+        if(!state.pasteHot) return;
+        if(!isEditUnlocked()) return;
+        const text=(e.clipboardData||window.clipboardData).getData("text");
+        if(!text || (!text.includes("\t") && !text.includes("\n"))) return;
+        e.preventDefault();
+        pasteGrid(text, n(inp.dataset.r), n(inp.dataset.c));
+        toast("✅ Вставлено з таблиці. Перевір значення.");
+      };
+
+      td.appendChild(inp);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+
+  refreshSheetValues();
+}
+
+function refreshSheetValues(){
+  const month=getMonth();
+  const w=currentWeekIndex();
+  document.querySelectorAll("#sheet .cell").forEach(inp=>{
+    const r=n(inp.dataset.r), c=n(inp.dataset.c);
+    const col=COLS[c];
+    const gr=month.groups[r];
+    let v=0;
+    if(col.k==="planBudget") v=gr.planBudget;
+    else if(col.k==="planLeads") v=gr.planLeads;
+    else if(col.k==="planCPL") v=gr.planCPL;
+    else if(col.k==="planQ") v=Math.round(gr.planQ*10000)/100;
+    else if(col.k==="planCR") v=Math.round(gr.planCR*10000)/100;
+    else if(col.k==="maxLeads") v=gr.maxLeads;
+    else if(col.k==="w_budget") v=gr.weeks[w].budget;
+    else if(col.k==="w_leads") v=gr.weeks[w].leads;
+    else if(col.k==="w_q") v=Math.round(gr.weeks[w].q*10000)/100;
+    else if(col.k==="w_sales") v=gr.weeks[w].sales;
+    inp.value = (v===0 ? "" : v);
+  });
+}
+
+function writeCell(inp){
+  const month=getMonth();
+  const r=n(inp.dataset.r), c=n(inp.dataset.c);
+  const col=COLS[c];
+  const gr=month.groups[r];
+  const raw=(inp.value||"").toString().replace(",",".").trim();
+  const val = raw==="" ? 0 : n(raw);
+  const w=currentWeekIndex();
+
+  switch(col.k){
+    case "planBudget": gr.planBudget=Math.max(0,val); break;
+    case "planLeads":  gr.planLeads=Math.max(0,val); break;
+    case "planCPL":    gr.planCPL=Math.max(0,val); break;
+    case "planQ":      gr.planQ=clamp(val/100,0,1); break;
+    case "planCR":     gr.planCR=clamp(val/100,0,1); break;
+    case "maxLeads":   gr.maxLeads=Math.max(0,val); break;
+    case "w_budget":   gr.weeks[w].budget=Math.max(0,val); break;
+    case "w_leads":    gr.weeks[w].leads=Math.max(0,val); break;
+    case "w_q":        gr.weeks[w].q=clamp(val/100,0,1); break;
+    case "w_sales":    gr.weeks[w].sales=Math.max(0,val); break;
+  }
+}
+
+function nav(e, inp){
+  const r=n(inp.dataset.r), c=n(inp.dataset.c);
+  let nr=r, nc=c;
+  const key=e.key;
+  if(key==="Enter"){ e.preventDefault(); nr=r+1; }
+  else if(key==="ArrowDown"){ e.preventDefault(); nr=r+1; }
+  else if(key==="ArrowUp"){ e.preventDefault(); nr=r-1; }
+  else if(key==="ArrowRight"){ if(inp.selectionStart===inp.value.length){ e.preventDefault(); nc=c+1; } }
+  else if(key==="ArrowLeft"){ if(inp.selectionStart===0){ e.preventDefault(); nc=c-1; } }
+  else return;
+
+  nr=clamp(nr,0,GROUPS.length-1);
+  nc=clamp(nc,0,COLS.length-1);
+  const next=document.querySelector(`#sheet .cell[data-r="${nr}"][data-c="${nc}"]`);
+  if(next) next.focus();
+}
+
+function pasteGrid(text, startR, startC){
+  const month=getMonth();
+  const rows=text.replace(/\r/g,"").split("\n").filter(x=>x.length>0);
+  const grid=rows.map(r=>r.split("\t"));
+  for(let i=0;i<grid.length;i++){
+    for(let j=0;j<grid[i].length;j++){
+      const r=startR+i, c=startC+j;
+      if(r>=month.groups.length || c>=COLS.length) continue;
+      const inp=document.querySelector(`#sheet .cell[data-r="${r}"][data-c="${c}"]`);
+      if(!inp) continue;
+      inp.value=grid[i][j];
+      writeCell(inp);
+    }
+  }
+  refreshSheetValues();
+  markDirty();
+}
+
+/* =========================================================
+   8) CHARTS
+========================================================= */
+function clearCanvas(ctx){
+  const w=ctx.canvas.width, h=ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.globalAlpha=.10; ctx.strokeStyle="white";
+  for(let x=0;x<w;x+=70){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<h;y+=55){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke){
+  if(w<2*r) r=w/2; if(h<2*r) r=h/2;
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+  if(fill) ctx.fill();
+  if(stroke) ctx.stroke();
+}
+
+function drawLegend(ctx, items){
+  ctx.save();
+  ctx.font="12px var(--sans)";
+  let x=70, y=36;
+  items.forEach(it=>{
+    ctx.fillStyle=it.color; ctx.fillRect(x,y-10,12,12);
+    ctx.fillStyle="rgba(232,238,247,.92)";
+    ctx.fillText(it.label, x+18, y);
+    x += 18 + ctx.measureText(it.label).width + 18;
+  });
+  ctx.restore();
+}
+
+function drawGroupedBars(ctx, labels, series, yLabel, title){
+  clearCanvas(ctx);
+  const w=ctx.canvas.width, h=ctx.canvas.height;
+  const pad={l:74,r:22,t:34,b:52};
+  const innerW=w-pad.l-pad.r, innerH=h-pad.t-pad.b;
+
+  let mx=1;
+  series.forEach(s=>s.data.forEach(v=>{ if(isFinite(v)) mx=Math.max(mx, v); }));
+
+  ctx.save();
+  ctx.fillStyle="rgba(232,238,247,.95)";
+  ctx.font="1000 14px var(--sans)";
+  ctx.fillText(title, pad.l, 20);
+  ctx.fillStyle="rgba(157,176,200,.88)";
+  ctx.font="12px var(--sans)";
+  ctx.fillText("X: період", pad.l, h-10);
+  ctx.translate(16, pad.t + innerH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText("Y: "+yLabel, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle="rgba(255,255,255,.12)";
+  ctx.fillStyle="rgba(157,176,200,.88)";
+  ctx.font="11px var(--sans)";
+  const ticks=4;
+  for(let i=0;i<=ticks;i++){
+    const y=pad.t + innerH - (innerH*i/ticks);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l+innerW, y); ctx.stroke();
+    const v = mx*(i/ticks);
+    ctx.fillText(Math.round(v).toLocaleString("uk-UA"), 8, y+3);
+  }
+  ctx.restore();
+
+  const groups=labels.length, bars=series.length;
+  const groupW=innerW/groups;
+  const barW=Math.min(46, (groupW-18)/bars);
+  const gap=6;
+
+  for(let gi=0;gi<groups;gi++){
+    const gx=pad.l + gi*groupW;
+
+    ctx.save();
+    ctx.fillStyle="rgba(157,176,200,.88)";
+    ctx.font="12px var(--sans)";
+    const lab=labels[gi];
+    ctx.fillText(lab, gx+groupW/2-ctx.measureText(lab).width/2, pad.t+innerH+26);
+    ctx.restore();
+
+    for(let bi=0;bi<bars;bi++){
+      const s=series[bi];
+      const v=s.data[gi];
+      if(!isFinite(v) || v<0) continue;
+      const bh = innerH*(v/mx);
+      const x = gx+9 + bi*(barW+gap);
+      const y = pad.t + innerH - bh;
+
+      ctx.save();
+      ctx.fillStyle=s.color;
+      ctx.strokeStyle="rgba(255,255,255,.16)";
+      roundRect(ctx, x, y, barW, bh, 10, true, true);
+
+      ctx.fillStyle="rgba(232,238,247,.95)";
+      ctx.font="11px var(--sans)";
+      const txt=(v>=1000)? Math.round(v).toLocaleString("uk-UA") : (Math.round(v*10)/10).toString();
+      ctx.fillText(txt, x, y-6);
+      ctx.restore();
+    }
+  }
+  drawLegend(ctx, series.map(s=>({label:s.label,color:s.color})));
+}
+
+function drawFunnel(ctx, plan, fact, fore, title){
+  clearCanvas(ctx);
+  const w=ctx.canvas.width, h=ctx.canvas.height;
+
+  ctx.save();
+  ctx.fillStyle="rgba(232,238,247,.95)";
+  ctx.font="1000 14px var(--sans)";
+  ctx.fillText(title, 74, 20);
+  ctx.restore();
+
+  const pad={l:74,r:22,t:44,b:38};
+  const innerW=w-pad.l-pad.r, innerH=h-pad.t-pad.b;
+
+  const stages=["Ліди","Цільові","Продажі"];
+  const P=[plan.leads, plan.tLeads, plan.sales];
+  const F=[fact.leads, fact.tLeads, fact.sales];
+  const R=[fore.leads, fore.tLeads, fore.sales];
+
+  const mx=Math.max(1, ...P, ...F, ...R);
+
+  const colW=innerW/3;
+  const colors=["rgba(107,183,184,.85)","rgba(255,204,102,.78)","rgba(255,107,122,.78)"];
+
+  for(let i=0;i<3;i++){
+    const x0=pad.l + i*colW;
+    const stage=stages[i];
+
+    ctx.save();
+    ctx.fillStyle="rgba(157,176,200,.88)";
+    ctx.font="12px var(--sans)";
+    ctx.fillText(stage, x0+colW/2-ctx.measureText(stage).width/2, 36);
+    ctx.restore();
+
+    const arr=[P[i],F[i],R[i]];
+    const barW=Math.min(52, (colW-26)/3);
+    const gap=8;
+    const baseY=pad.t+innerH;
+
+    ["План","Факт","Прогноз"].forEach((lab,bi)=>{
+      const v=arr[bi];
+      const bh=innerH*(v/mx);
+      const x=x0+13+bi*(barW+gap);
+      const y=baseY-bh;
+
+      ctx.save();
+      ctx.fillStyle=colors[i];
+      ctx.globalAlpha = bi===0?0.55:(bi===1?0.85:0.70);
+      ctx.strokeStyle="rgba(255,255,255,.16)";
+      roundRect(ctx,x,y,barW,bh,10,true,true);
+      ctx.globalAlpha=1;
+      ctx.fillStyle="rgba(232,238,247,.95)";
+      ctx.font="11px var(--sans)";
+      ctx.fillText((Math.round(v*10)/10).toLocaleString("uk-UA"), x, y-6);
+      ctx.restore();
+    });
+  }
+
+  const eff = [
+    {label:"CPL", v:fore.cpl},
+    {label:"CQL", v:fore.cql},
+    {label:"CPS", v:fore.cps},
+    {label:"Q",   v:fore.q, pct:true},
+    {label:"CR",  v:fore.cr, pct:true},
+  ];
+
+  let x=74, y=h-12;
+  ctx.save();
+  ctx.font="12px var(--sans)";
+  eff.forEach(e=>{
+    const txt = e.pct ? `${e.label}: ${fmt.pct01(e.v)}` : `${e.label}: ${fmt.uah(e.v)}`;
+    ctx.fillStyle="rgba(157,176,200,.9)";
+    ctx.fillText(txt, x, y);
+    x += ctx.measureText(txt).width + 18;
+  });
+  ctx.restore();
+}
+
+function drawChannelsChart(ctx, per, mode, title){
+  const labels=per.map(p=>p.name.replace(" (Search/PMax/YT)",""));
+  const kpi = per.map(p=>{
+    if(mode==="sales") return p.fore.sales;
+    return p.fore.tLeads;
+  });
+  const budget = per.map(p=>p.fore.budget);
+  drawGroupedBars(ctx, labels, [
+    {label:mode==="sales"?"KPI (продажі)":"KPI (цільові)", color:"rgba(255,204,102,.78)", data:kpi},
+    {label:"Бюджет", color:"rgba(107,183,184,.85)", data:budget},
+  ], "обсяг", title);
+}
+
+function historySeries(){
+  const keys = state.historyOrder.filter(k=>state.months[k]);
+  const labels=[], kpiPlan=[], kpiFact=[], bPlan=[], bFact=[];
+  keys.forEach(k=>{
+    const {month, tot} = computeMonth(k);
+    labels.push(k.slice(5));
+    const kp = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+    const kf = (month.kpiMode==="sales") ? tot.fact.sales : tot.fact.tLeads;
+    kpiPlan.push(kp);
+    kpiFact.push(kf);
+    bPlan.push(n(month.planBudget));
+    bFact.push(tot.fact.budget);
+  });
+  return {labels, kpiPlan, kpiFact, bPlan, bFact};
+}
+
+/* =========================================================
+   9) DASH
+========================================================= */
+function kpiCard(title, value, sub, tone=""){
+  const div=document.createElement("div");
+  div.className="k"+(tone?(" "+tone):"");
+  div.innerHTML=`<div class="t">${title}</div><div class="v">${value}</div><div class="s">${sub}</div>`;
+  return div;
+}
+
+function renderDash(){
+  const mk=state.activeMonth;
+  const {month, tot, used, per}=computeMonth(mk);
+  document.getElementById("monthPill").textContent = monthLabel(mk);
+
+  const W=n(month.weeksInMonth);
+  const expected = used>0 ? (used/W) : 0.01;
+  const target = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+  const done = (month.kpiMode==="sales") ? tot.fact.sales : tot.fact.tLeads;
+  const progress = target>0 ? (done/target) : 0;
+  const tone = (progress < expected*0.85) ? "bad" : (progress < expected*1.05 ? "warn" : "good");
+
+  const kpisEl=document.getElementById("kpis");
+  kpisEl.innerHTML="";
+  const kpiName = month.kpiMode==="sales" ? "Продажі" : "Цільові";
+  kpisEl.appendChild(kpiCard(`План місяця • ${kpiName}`, month.kpiMode==="sales"? fmt.int(month.planSales) : fmt.int(month.planTLeads), "Ціль KPI"));
+  kpisEl.appendChild(kpiCard("Факт зараз • KPI", fmt.num(done,2), `Тижнів заповнено: ${used}/${W}`, tone));
+  kpisEl.appendChild(kpiCard("Прогноз до кінця • KPI", fmt.num(month.kpiMode==="sales"? tot.fore.sales : tot.fore.tLeads,2), "Run-rate + сезонність", tone));
+  kpisEl.appendChild(kpiCard("Бюджет • План / Факт", `${fmt.uah(month.planBudget)} / ${fmt.uah(tot.fact.budget)}`, "Контроль витрат", tone));
+  kpisEl.appendChild(kpiCard("CPL (прогноз)", fmt.uah(tot.fore.cpl), "Ціна ліда", tone));
+  kpisEl.appendChild(kpiCard("CQL (прогноз)", fmt.uah(tot.fore.cql), "Ціна цільового", tone));
+  kpisEl.appendChild(kpiCard("CPS (прогноз)", fmt.uah(tot.fore.cps), "Ціна продажу", tone));
+  kpisEl.appendChild(kpiCard("Якість (факт/прогноз)", `${fmt.pct01(tot.fact.q)} / ${fmt.pct01(tot.fore.q)}`, "Цільові / ліди", tone));
+
+  const pace=document.getElementById("paceBadge");
+  pace.className="badge "+tone;
+  pace.innerHTML=`Темп: <b>${Math.round(progress*100)}%</b> (очікування: ${Math.round(expected*100)}%)`;
+
+  const bottle=document.getElementById("bottleBadge");
+  const b = diagnoseBottleneck(mk);
+  bottle.className="badge "+tone;
+  bottle.innerHTML=`Вузьке місце: <b>${b}</b>`;
+
+  const wb=document.getElementById("weekBadge");
+  wb.className="badge";
+  wb.innerHTML=`Тижні: <b>${used}/${W}</b> • Факт бюджет: <b>${fmt.uah(tot.fact.budget)}</b>`;
+
+  drawGroupedBars(
+    document.getElementById("chartMain").getContext("2d"),
+    ["План","Факт","Прогноз"],
+    [
+      {label:`KPI (${month.kpiMode==="sales"?"Продажі":"Цільові"})`, color:"rgba(255,204,102,.78)", data: month.kpiMode==="sales"
+        ? [tot.plan.sales, tot.fact.sales, tot.fore.sales]
+        : [tot.plan.tLeads, tot.fact.tLeads, tot.fore.tLeads]
+      },
+      {label:"Бюджет", color:"rgba(107,183,184,.85)", data:[n(month.planBudget), tot.fact.budget, tot.fore.budget]},
+    ],
+    "обсяг",
+    "План / Факт / Прогноз (KPI + Бюджет)"
+  );
+
+  drawFunnel(
+    document.getElementById("chartFunnel").getContext("2d"),
+    tot.plan, tot.fact, tot.fore,
+    "Воронка + ефективність"
+  );
+
+  drawChannelsChart(
+    document.getElementById("chartChannels").getContext("2d"),
+    per,
+    month.kpiMode,
+    "Канали: внесок у KPI (прогноз) + бюджет"
+  );
+
+  const hs=historySeries();
+  drawGroupedBars(
+    document.getElementById("chartHistory").getContext("2d"),
+    hs.labels,
+    [
+      {label:"KPI План", color:"rgba(107,183,184,.85)", data:hs.kpiPlan},
+      {label:"KPI Факт", color:"rgba(255,204,102,.78)", data:hs.kpiFact},
+      {label:"Бюджет План", color:"rgba(138,125,255,.75)", data:hs.bPlan},
+      {label:"Бюджет Факт", color:"rgba(255,107,122,.70)", data:hs.bFact},
+    ],
+    "значення",
+    "Історія: KPI і Бюджет (місяці)"
+  );
+
+  renderWeeklyConclusion(mk, tone);
+}
+
+function renderWeeklyConclusion(mk, tone){
+  const {month, tot, used, per}=computeMonth(mk);
+  const W=n(month.weeksInMonth);
+  const expected = used>0 ? (used/W) : 0.01;
+
+  const target = (month.kpiMode==="sales") ? n(month.planSales) : n(month.planTLeads);
+  const done = (month.kpiMode==="sales") ? tot.fact.sales : tot.fact.tLeads;
+  const progress = target>0 ? (done/target) : 0;
+
+  const kpiName = month.kpiMode==="sales" ? "продажі" : "цільові ліди";
+  const acts = [];
+
+  if(used===0){
+    acts.push("Спершу внеси факт хоча б за 1 тиждень. Без цього всі графіки — декорація.");
+  } else {
+    if(progress < expected*0.85){
+      acts.push("Ти відстаєш системно. Рішення: або підняти ефективність, або перерозподілити залишок місяця.");
+      acts.push("Натисни: <b>Розрахувати корекцію</b>. Якщо там 'CR' — бюджет не лікує.");
+      acts.push("Зроби діагноз: CPL / Якість / CR — що саме зламалось. Без діагнозу ти просто палиш гроші.");
+    } else if(progress < expected*1.05){
+      acts.push("Ти близько до темпу. Головне — не зламати якість під масштабуванням.");
+      acts.push("План: +10–15% у найстабільніші канали, тільки якщо Quality не падає.");
+    } else {
+      acts.push("Ти попереду темпу. Не роздувай бюджет без потреби. Фіксуй повторюваність процесу.");
+      acts.push("Задача: стандартизувати (креативи/скрипт/контроль) — щоб темп не був випадковим.");
+    }
+  }
+
+  const score = per.map(x=>{
+    const cost = (month.kpiMode==="sales") ? x.fore.cps : x.fore.cql;
+    return {name:x.name, cost};
+  }).filter(x=>isFinite(x.cost)).sort((a,b)=>a.cost-b.cost).slice(0,3);
+  if(score.length){
+    acts.push(`Найкращі канали по ціні KPI (прогноз): <b>${score.map(s=>`${s.name} (${fmt.uah(s.cost)})`).join(", ")}</b>.`);
+  }
+
+  const b = diagnoseBottleneck(mk);
+  let operational = "";
+  if(b.startsWith("CPL")){
+    operational = `
+      <b>Фокус тижня:</b> CPL.<br>
+      • 5–10 нових креативів/варіацій на ключові канали.<br>
+      • Прибрати все, що дає CPL > середнього на 30%.<br>
+      • Перевірити структуру кампаній, гео, плейсменти, частоту, UTM/сайт.`;
+  } else if(b.startsWith("Якість")){
+    operational = `
+      <b>Фокус тижня:</b> Якість.<br>
+      • Уточнити офер і “відсів” (питання у формі, кваліфікація, ціновий якор).<br>
+      • Відсікти аудиторії, які дають “дешево, але сміття”.<br>
+      • Зафіксувати стандарт: що таке “цільовий лід” (1 сторінка).`;
+  } else if(b.startsWith("CR")){
+    operational = `
+      <b>Фокус тижня:</b> Продажі (CR).<br>
+      • Швидкість відповіді ≤ 5 хв (контроль).<br>
+      • Скрипт кваліфікації (5 питань) + чіткі наступні кроки.<br>
+      • 20 записаних дзвінків на рев’ю + правки офера/заперечень.`;
+  } else {
+    operational = `<b>Фокус тижня:</b> внеси факт і зроби корекцію.`;
+  }
+
+  const box=document.getElementById("weeklyConclusionBox");
+  box.innerHTML = `
+    <b>Підсумок:</b> KPI <b>${kpiName}</b> виконано на <b>${Math.round(progress*100)}%</b>, очікувано на цьому етапі <b>${Math.round(expected*100)}%</b>.<br><br>
+    <b>Що робити:</b><br>
+    • ${acts.join("<br>• ")}<br><br>
+    ${operational}
+  `;
+}
+
+/* =========================================================
+   10) SETTINGS TAB
+========================================================= */
+function renderSettings(){
+  const mk=state.activeMonth;
+  const box=document.getElementById("settingsBox");
+  box.innerHTML="";
+
+  const wrap=document.createElement("div");
+  wrap.className="sheetWrap";
+
+  const table=document.createElement("table");
+  table.className="sheet";
+  table.style.minWidth="980px";
+
+  const cols=["Канал","Ліміт лідів/міс","CPL базовий","Quality базова","CR базовий","Сезонність"];
+  const thead=document.createElement("thead");
+  const trh=document.createElement("tr");
+  cols.forEach(t=>{const th=document.createElement("th"); th.textContent=t; trh.appendChild(th);});
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody=document.createElement("tbody");
+  GROUPS.forEach(g=>{
+    const tr=document.createElement("tr");
+    const base=BASE_MODEL[g.key];
+
+    const td0=document.createElement("td"); td0.textContent=g.name; tr.appendChild(td0);
+    const td1=document.createElement("td"); td1.style.padding="10px 10px"; td1.textContent=fmt.int(base.maxLeads); tr.appendChild(td1);
+    const td2=document.createElement("td"); td2.style.padding="10px 10px"; td2.textContent=fmt.uah(base.cpl); tr.appendChild(td2);
+    const td3=document.createElement("td"); td3.style.padding="10px 10px"; td3.textContent=Math.round(base.q*100)+"%"; tr.appendChild(td3);
+    const td4=document.createElement("td"); td4.style.padding="10px 10px"; td4.textContent=Math.round(base.cr*100)+"%"; tr.appendChild(td4);
+
+    const s=SEASON[mk]||{cpl:1,q:1,cr:1};
+    const td5=document.createElement("td"); td5.style.padding="10px 10px";
+    td5.innerHTML = `<span class="pill"><strong>CPL×${s.cpl.toFixed(2)}</strong><span class="muted">Q×${s.q.toFixed(2)} • CR×${s.cr.toFixed(2)}</span></span>`;
+    tr.appendChild(td5);
+
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  box.appendChild(wrap);
+
+  const tip=document.createElement("div");
+  tip.className="noteBox";
+  tip.style.marginTop="10px";
+  tip.innerHTML = `
+    <b>Логіка:</b><br>
+    • CPL злетів → маркетинг (креатив/аудиторії/структура).<br>
+    • Quality впав → кваліфікація/офер/відсів.<br>
+    • CR впав → продажі. Бюджет часто шкодить, бо множить хаос.<br><br>
+    Редагування базової моделі тут не робиться (щоб не ламати систему). Змінюй планові CPL/Q/CR у вкладці “Ввід”.
+  `;
+  box.appendChild(tip);
+}
+
+/* =========================================================
+   11) UI: tabs + selectors
+========================================================= */
+const TABS=[
+  {id:"dash", label:"Дашборд"},
+  {id:"input", label:"Ввід"},
+  {id:"old", label:"Old Optimizer"},
+  {id:"new", label:"New Optimizer"},
+  {id:"settings", label:"Налаштування"},
+];
+
+let activeTab="dash";
+
+function renderTabs(){
+  const el=document.getElementById("tabs");
+  el.innerHTML="";
+  TABS.forEach(t=>{
+    const b=document.createElement("div");
+    b.className="tab"+(activeTab===t.id?" active":"");
+    b.textContent=t.label;
+    b.onclick=()=>setTab(t.id);
+    el.appendChild(b);
+  });
+}
+
+function setTab(id){
+  activeTab=id;
+  document.getElementById("tab-dash").style.display = (id==="dash")?"":"none";
+  document.getElementById("tab-input").style.display = (id==="input")?"":"none";
+  document.getElementById("tab-old").style.display = (id==="old")?"":"none";
+  document.getElementById("tab-new").style.display = (id==="new")?"":"none";
+  document.getElementById("tab-settings").style.display = (id==="settings")?"":"none";
+  renderTabs();
+  renderAll(false);
+}
+
+function fillMonthSelect(){
+  const sel=document.getElementById("monthKey");
+  sel.innerHTML="";
+  state.historyOrder.forEach(k=>{
+    if(!state.months[k]) state.months[k]=emptyMonth(k);
+    const o=document.createElement("option");
+    o.value=k; o.textContent=monthLabel(k);
+    sel.appendChild(o);
+  });
+  sel.value=state.activeMonth;
+
+  const base=document.getElementById("newBaseMonth");
+  base.innerHTML="";
+  state.historyOrder.forEach(k=>{
+    const o=document.createElement("option");
+    o.value=k; o.textContent=monthLabel(k);
+    base.appendChild(o);
+  });
+  const idx=state.historyOrder.indexOf(state.activeMonth);
+  base.value = (idx>0? state.historyOrder[idx-1] : state.activeMonth);
+}
+
+function fillWeekSelect(){
+  const m=getMonth();
+  const wsel=document.getElementById("weekSel");
+  const cur=n(wsel.value||0);
+  wsel.innerHTML="";
+  for(let i=0;i<n(m.weeksInMonth);i++){
+    const o=document.createElement("option");
+    o.value=i; o.textContent=`Тиждень ${i+1}`;
+    wsel.appendChild(o);
+  }
+  wsel.value = String(clamp(cur,0,n(m.weeksInMonth)-1));
+}
+
+function syncHeaderControls(){
+  const m=getMonth();
+  document.getElementById("weeksInMonth").value=String(m.weeksInMonth);
+  document.getElementById("kpiMode").value=m.kpiMode;
+  document.getElementById("planSales").value=m.planSales;
+  document.getElementById("planTLeads").value=m.planTLeads;
+  document.getElementById("planBudget").value=m.planBudget;
+  document.getElementById("pasteModeLbl").textContent = state.pasteHot ? "УВІМК" : "ВИМК";
+}
+
+function renderAll(rebuildSheet){
+  fillMonthSelect();
+  fillWeekSelect();
+  syncHeaderControls();
+
+  if(activeTab==="dash") renderDash();
+  if(activeTab==="input"){
+    if(rebuildSheet) buildSheet();
+    else refreshSheetValues();
+  }
+  if(activeTab==="settings") renderSettings();
+  if(activeTab==="old") renderOldTab();
+  if(activeTab==="new") renderNewTab();
+
+  updateEditUI();
+  renderCloudPill();
+  lockInputs();
+}
+
+/* =========================================================
+   12) OLD/NEW renders
+========================================================= */
+let lastOldPlan=null;
+let lastNewPlan=null;
+
+function renderOldTab(){
+  const ctx=document.getElementById("chartOld").getContext("2d");
+  if(!lastOldPlan){
+    drawGroupedBars(ctx, ["—"], [{label:"—", color:"rgba(107,183,184,.85)", data:[0]}], "—", "Old Optimizer (нема розрахунку)");
+    return;
+  }
+  const month=getMonth();
+  const labels=GROUPS.map(g=>g.name.replace(" (Search/PMax/YT)",""));
+  const budget=GROUPS.map(g=>n(lastOldPlan.add[g.key]?.budget));
+  const leads=GROUPS.map(g=>n(lastOldPlan.add[g.key]?.leads));
+  const kpi=GROUPS.map(g=>n(lastOldPlan.add[g.key]?.kpi));
+  drawGroupedBars(ctx, labels, [
+    {label:"Бюджет", color:"rgba(107,183,184,.85)", data:budget},
+    {label:"Ліди", color:"rgba(138,125,255,.75)", data:leads},
+    {label: month.kpiMode==="sales"?"KPI(продажі)":"KPI(цільові)", color:"rgba(255,204,102,.78)", data:kpi},
+  ], "значення", "Old Optimizer: план по каналах");
+}
+
+function renderNewTab(){
+  const ctx=document.getElementById("chartNew").getContext("2d");
+  if(!lastNewPlan){
+    drawGroupedBars(ctx, ["—"], [{label:"—", color:"rgba(107,183,184,.85)", data:[0]}], "—", "New Optimizer (нема розрахунку)");
+    return;
+  }
+  const month=getMonth();
+  const labels=GROUPS.map(g=>g.name.replace(" (Search/PMax/YT)",""));
+  const budget=GROUPS.map(g=>n(lastNewPlan.add[g.key]?.budget));
+  const leads=GROUPS.map(g=>n(lastNewPlan.add[g.key]?.leads));
+  const kpi=GROUPS.map(g=>n(lastNewPlan.add[g.key]?.kpi));
+  drawGroupedBars(ctx, labels, [
+    {label:"Бюджет", color:"rgba(107,183,184,.85)", data:budget},
+    {label:"Ліди", color:"rgba(138,125,255,.75)", data:leads},
+    {label: month.kpiMode==="sales"?"KPI(продажі)":"KPI(цільові)", color:"rgba(255,204,102,.78)", data:kpi},
+  ], "значення", "New Optimizer: план по каналах");
+}
+
+/* =========================================================
+   13) DIRTY + CLOUD PUSH/PULL
+========================================================= */
+let autoPushTimer=null;
+
+function markDirty(){
+  saveLocalState();
+  if(activeTab==="dash") renderDash();
+  if(activeTab==="input") refreshSheetValues();
+  if(activeTab==="old") renderOldTab();
+  if(activeTab==="new") renderNewTab();
+  if(activeTab==="settings") renderSettings();
+
+  if(isEditUnlocked()){
+    clearTimeout(autoPushTimer);
+    autoPushTimer=setTimeout(async ()=>{ await cloudPush(false); }, 2000);
+  }
+}
+
+async function cloudPull(showToast=true){
+  setCloudStatus("pulling","завантажую…");
+  const res=await cloudLoad();
+  if(res.ok && res.state){
+    state=res.state;
+    saveLocalState();
+    state.cloudMeta.lastPullAt=Date.now();
+    state.cloudMeta.status="ok";
+    state.cloudMeta.msg="pull ok";
+    saveLocalState();
+    renderAll(true);
+    if(showToast) toast("✅ Завантажено з Cloud.");
+    return true;
+  }else{
+    state.cloudMeta.status="error";
+    state.cloudMeta.msg="pull failed";
+    saveLocalState();
+    renderCloudPill();
+    if(showToast) toast("❌ Не вдалося завантажити з Cloud. Перевір доступ/скрипт.");
+    return false;
+  }
+}
+
+async function cloudPush(showToast=true){
+  if(!isEditUnlocked()){
+    if(showToast) toast("🔒 Редагування заблоковано. Спершу введи пароль.");
+    return false;
+  }
+  setCloudStatus("pushing","зберігаю…");
+  try{
+    const res=await cloudSave(state);
+    state.cloudMeta.lastPushAt=Date.now();
+    state.cloudMeta.status = res.ok ? "ok" : "warn";
+    state.cloudMeta.msg = res.ok ? "push ok" : "push maybe";
+    saveLocalState();
+    renderCloudPill();
+    if(showToast) toast(res.ok ? "✅ Збережено в Cloud." : "⚠️ Відповідь Cloud неочевидна, але дані відправлено.");
+    return true;
+  }catch(e){
+    state.cloudMeta.status="error";
+    state.cloudMeta.msg="push failed";
+    saveLocalState();
+    renderCloudPill();
+    if(showToast) toast("❌ Помилка Cloud Push. Перевір Apps Script.");
+    return false;
+  }
+}
+
+/* =========================================================
+   14) EXPORT / IMPORT / RESET / HELP
+========================================================= */
+function downloadJson(filename, obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)], {type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url); a.remove();}, 50);
+}
+
+function doExport(){
+  downloadJson(`binokl_marketing_os_v3_${state.activeMonth}.json`, state);
+  toast("✅ Експортовано JSON.");
+}
+
+function doImport(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const obj=JSON.parse(reader.result);
+      const s=normalizeState(obj);
+      state=s;
+      saveLocalState();
+      renderAll(true);
+      toast("✅ Імпортовано JSON.");
+    }catch(e){
+      toast("❌ Не вдалося імпортувати. Файл не схожий на state.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function doReset(){
+  if(!isEditUnlocked()){
+    toast("🔒 Спершу розблокуй редагування.");
+    return;
+  }
+  if(!confirm("Скинути все локально до чистого state? (Cloud не чіпаємо)")) return;
+  state=freshState();
+  saveLocalState();
+  renderAll(true);
+  toast("✅ Локально скинуто.");
+}
+
+function showHelp(){
+  toast(
+    `<b>Як користуватись:</b><br>
+     1) Обери місяць → KPI → тижнів.<br>
+     2) Вкладка <b>Ввід</b>: заповни план по каналах + факт тижня (Ctrl+V з Sheets).<br>
+     3) На <b>Дашборді</b>: дивись темп/вузьке місце, і натискай <b>Розрахувати корекцію</b>.<br>
+     4) <b>Old</b> — сухий baseline. <b>New</b> — від факту минулого місяця (blending).<br>
+     5) Після змін (коли Edit ON) дані автозбережуться в Cloud через ~2 секунди.`,
+    6800
+  );
+}
+
+/* =========================================================
+   15) FIX + CALIBRATE
+========================================================= */
+let lastFix=null;
+
+function calcFix(){
+  const fx=weeklyFix();
+  lastFix=fx;
+  state.lastWeeklyFix = { at: Date.now(), month: state.activeMonth, ok: fx.ok, bottle: fx.bottle||null };
+  saveLocalState();
+  document.getElementById("fixBox").innerHTML = fx.ok ? fx.msg : ("❌ " + fx.msg);
+  toast("✅ Корекцію пораховано.");
+}
+
+function applyFix(){
+  if(!isEditUnlocked()){
+    toast("🔒 Спершу розблокуй редагування.");
+    return;
+  }
+  if(!lastFix || !lastFix.add){
+    toast("ℹ️ Нема чого застосовувати (або вузьке місце CR).");
+    return;
+  }
+  applyWeeklyFix(lastFix);
+  markDirty();
+  toast("✅ Корекцію застосовано в план.");
+}
+
+function autoCalibrateFromFact(){
+  if(!isEditUnlocked()){
+    toast("🔒 Спершу розблокуй редагування.");
+    return;
+  }
+  const mk=state.activeMonth;
+  const {month, used} = computeMonth(mk);
+  if(used<=0){
+    toast("ℹ️ Нема факту. Спершу внеси хоча б 1 тиждень.");
+    return;
+  }
+  if(!confirm("Автокалібрувати планові CPL/Q/CR по каналах з факту? Це може ламати модель, якщо факт “кривий”. Продовжити?")) return;
+
+  const m=getMonth();
+  m.groups.forEach(gr=>{
+    const f=sumFactForGroup(gr, used);
+    // мінімальні умови, щоб не робити дурню
+    if(f.leads>=15 && isFinite(f.cpl) && f.cpl>0) gr.planCPL = f.cpl;
+    if(f.leads>=20 && isFinite(f.q) && f.q>0) gr.planQ = clamp(f.q,0,1);
+    if(f.tLeads>=10 && isFinite(f.cr) && f.cr>0) gr.planCR = clamp(f.cr,0,1);
+  });
+
+  markDirty();
+  toast("✅ Автокалібрування виконано (обережно).");
+}
+
+/* =========================================================
+   16) PASSWORD MODAL
+========================================================= */
+function openPwModal(){
+  const m=document.getElementById("pwModal");
+  const inp=document.getElementById("pwInput");
+  inp.value="";
+  m.style.display="grid";
+  setTimeout(()=>inp.focus(), 0);
+}
+function closePwModal(){
+  document.getElementById("pwModal").style.display="none";
+}
+
+async function unlockWithPassword(){
+  const pw=document.getElementById("pwInput").value||"";
+  const h=await sha256Hex(pw);
+  if(h===ADMIN_PASSWORD_SHA256_HEX){
+    setEditUnlocked(true);
+    closePwModal();
+    toast("✅ Редагування увімкнено.");
+  }else{
+    toast("❌ Пароль неправильний.");
+  }
+}
+
+/* =========================================================
+   17) EVENTS
+========================================================= */
+function bindEvents(){
+  document.getElementById("btnHelp").onclick=showHelp;
+
+  document.getElementById("btnUnlock").onclick=()=>openPwModal();
+  document.getElementById("btnLock").onclick=()=>{
+    setEditUnlocked(false);
+    toast("🔒 Редагування вимкнено.");
+  };
+
+  document.getElementById("pwCancel").onclick=closePwModal;
+  document.getElementById("pwOk").onclick=unlockWithPassword;
+  document.getElementById("pwInput").addEventListener("keydown",(e)=>{
+    if(e.key==="Enter") unlockWithPassword();
+    if(e.key==="Escape") closePwModal();
+  });
+  document.getElementById("pwModal").addEventListener("click",(e)=>{
+    if(e.target.id==="pwModal") closePwModal();
+  });
+
+  document.getElementById("btnCloudPull").onclick=()=>cloudPull(true);
+  document.getElementById("btnCloudPush").onclick=()=>cloudPush(true);
+
+  document.getElementById("btnExport").onclick=doExport;
+  document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
+  document.getElementById("fileImport").onchange=(e)=>{
+    const f=e.target.files && e.target.files[0];
+    if(f) doImport(f);
+    e.target.value="";
+  };
+
+  document.getElementById("btnReset").onclick=doReset;
+
+  document.getElementById("monthKey").onchange=(e)=>{
+    state.activeMonth=e.target.value;
+    saveLocalState();
+    // при зміні місяця: оновити списки тижнів/табличку
+    renderAll(true);
+  };
+
+  document.getElementById("weekSel").onchange=()=>{
+    if(activeTab==="input") refreshSheetValues();
+    if(activeTab==="dash") renderDash();
+  };
+
+  document.getElementById("weeksInMonth").onchange=(e)=>{
+    if(!isEditUnlocked()){ renderAll(true); return; }
+    const m=getMonth();
+    m.weeksInMonth = n(e.target.value)===5 ? 5 : 4;
+    // якщо тижнів стало менше — тримаємо селект у межах
+    fillWeekSelect();
+    markDirty();
+  };
+
+  document.getElementById("kpiMode").onchange=(e)=>{
+    if(!isEditUnlocked()){ renderAll(true); return; }
+    const m=getMonth();
+    m.kpiMode = e.target.value==="tlead" ? "tlead" : "sales";
+    markDirty();
+  };
+
+  document.getElementById("planSales").oninput=debounce((e)=>{
+    if(!isEditUnlocked()) return;
+    getMonth().planSales = Math.max(0, n(e.target.value));
+    markDirty();
+  },120);
+  document.getElementById("planTLeads").oninput=debounce((e)=>{
+    if(!isEditUnlocked()) return;
+    getMonth().planTLeads = Math.max(0, n(e.target.value));
+    markDirty();
+  },120);
+  document.getElementById("planBudget").oninput=debounce((e)=>{
+    if(!isEditUnlocked()) return;
+    getMonth().planBudget = Math.max(0, n(e.target.value));
+    markDirty();
+  },120);
+
+  document.getElementById("btnRecalc").onclick=()=>{
+    // просто примусово перемалювати + синхронізувати інпути в state, якщо unlocked
+    if(isEditUnlocked()){
+      const m=getMonth();
+      m.planSales = Math.max(0, n(document.getElementById("planSales").value));
+      m.planTLeads = Math.max(0, n(document.getElementById("planTLeads").value));
+      m.planBudget = Math.max(0, n(document.getElementById("planBudget").value));
+      m.kpiMode = document.getElementById("kpiMode").value==="tlead" ? "tlead" : "sales";
+      m.weeksInMonth = n(document.getElementById("weeksInMonth").value)===5 ? 5 : 4;
+      fillWeekSelect();
+      markDirty();
+    }else{
+      renderAll(false);
+      toast("ℹ️ Перерахунок — ок, але редагування вимкнено.");
+    }
+  };
+
+  // Weekly fix
+  document.getElementById("btnFixCalc").onclick=()=>calcFix();
+  document.getElementById("btnFixApply").onclick=()=>applyFix();
+
+  // Paste toggle
+  document.getElementById("btnPasteMode").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    state.pasteHot = !state.pasteHot;
+    saveLocalState();
+    syncHeaderControls();
+    toast(state.pasteHot ? "✅ Вставка увімкнена." : "✅ Вставка вимкнена.");
+  };
+
+  // Clear week
+  document.getElementById("btnClearWeek").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    const m=getMonth();
+    const w=currentWeekIndex();
+    if(!confirm(`Обнулити факт для тижня ${w+1}?`)) return;
+    m.groups.forEach(g=>{
+      g.weeks[w].budget=0;
+      g.weeks[w].leads=0;
+      g.weeks[w].q=g.planQ || BASE_MODEL[g.key].q;
+      g.weeks[w].sales=0;
+    });
+    markDirty();
+    refreshSheetValues();
+    toast("✅ Тиждень обнулено.");
+  };
+
+  // Old optimizer
+  document.getElementById("btnOldPreview").onclick=()=>{
+    lastOldPlan = oldOptimizerPlan(state.activeMonth);
+    const m=getMonth();
+    document.getElementById("oldBox").innerHTML =
+      `Ціль: <b>${fmt.num(lastOldPlan.targetKPI,2)}</b> KPI, бюджет-кап: <b>${m.planBudget>0?fmt.uah(m.planBudget):"нема"}</b>.<br>
+       План дає KPI≈<b>${fmt.num(lastOldPlan.total.kpi,2)}</b>, бюджет≈<b>${fmt.uah(lastOldPlan.total.budget)}</b>, лідів≈<b>${fmt.int(lastOldPlan.total.leads)}</b>.<br>
+       Залишок KPI (якщо >0): <b>${fmt.num(Math.max(0,lastOldPlan.needLeft),2)}</b>.`;
+    renderOldTab();
+    toast("✅ Old Optimizer пораховано.");
+  };
+  document.getElementById("btnOldApply").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    if(!lastOldPlan){ toast("ℹ️ Спершу натисни “Порахувати”."); return; }
+    applyPlanToMonth(lastOldPlan);
+    markDirty();
+    if(activeTab==="input") refreshSheetValues();
+    toast("✅ Old план застосовано.");
+  };
+
+  // New optimizer
+  document.getElementById("btnNewPreview").onclick=()=>{
+    const base=document.getElementById("newBaseMonth").value || state.activeMonth;
+    const blend=document.getElementById("blendMode").value || "70_30";
+    lastNewPlan = newOptimizerPlan(state.activeMonth, base, blend);
+    const m=getMonth();
+    document.getElementById("newBox").innerHTML =
+      `База: <b>${monthLabel(base)}</b>, змішування: <b>${blend}</b>.<br>
+       Ціль KPI: <b>${fmt.num(lastNewPlan.targetKPI,2)}</b>, бюджет-кап: <b>${m.planBudget>0?fmt.uah(m.planBudget):"нема"}</b>.<br>
+       План дає KPI≈<b>${fmt.num(lastNewPlan.total.kpi,2)}</b>, бюджет≈<b>${fmt.uah(lastNewPlan.total.budget)}</b>, лідів≈<b>${fmt.int(lastNewPlan.total.leads)}</b>.`;
+    renderNewTab();
+    toast("✅ New Optimizer пораховано.");
+  };
+  document.getElementById("btnNewApply").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    if(!lastNewPlan){ toast("ℹ️ Спершу натисни “Порахувати”."); return; }
+    applyPlanToMonth(lastNewPlan);
+    markDirty();
+    if(activeTab==="input") refreshSheetValues();
+    toast("✅ New план застосовано.");
+  };
+
+  // Quick apply from Input tab
+  document.getElementById("btnPlanOld").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    lastOldPlan = oldOptimizerPlan(state.activeMonth);
+    applyPlanToMonth(lastOldPlan);
+    markDirty();
+    refreshSheetValues();
+    toast("✅ Old Optimizer застосовано у план.");
+  };
+  document.getElementById("btnPlanNew").onclick=()=>{
+    if(!isEditUnlocked()){ toast("🔒 Спершу розблокуй редагування."); return; }
+    const base=document.getElementById("newBaseMonth").value || state.activeMonth;
+    const blend=document.getElementById("blendMode").value || "70_30";
+    lastNewPlan = newOptimizerPlan(state.activeMonth, base, blend);
+    applyPlanToMonth(lastNewPlan);
+    markDirty();
+    refreshSheetValues();
+    toast("✅ New Optimizer застосовано у план.");
+  };
+
+  // Calibrate
+  document.getElementById("btnAutoCalibrate").onclick=autoCalibrateFromFact;
+}
+
+/* =========================================================
+   18) INIT
+========================================================= */
+function init(){
+  renderTabs();
+  renderAll(true);
+  bindEvents();
+  // легкий автопул при старті (без шуму)
+  cloudPull(false);
+}
+
+init();
+</script>
+</body>
+</html>
